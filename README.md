@@ -4,7 +4,7 @@ Windows’ta her monitörün parlaklığını ve gece ışığını ayrı ayarla
 
 **[Windows x64 için indir](https://github.com/rehondy/parlak-i2/releases/latest/download/parlak-i2-windows-x64.zip)** · [Sürümler](https://github.com/rehondy/parlak-i2/releases)
 
-![İki ekranlı örnek panelde solda gece ışığı kapalı, sağda Okuma profili açık](panel.png)
+![İki monitörde Standart modu ve ortak zamanlayıcı ayarları](panel.png)
 
 ## Başlarken
 
@@ -13,16 +13,34 @@ Windows’ta her monitörün parlaklığını ve gece ışığını ayrı ayarla
 3. **Ekranları tanı** düğmesi her ekranda numarasını kısa süre gösterir. Kartlar soldan sağa sıralanır. Ek ekranlar için üstteki sayfa düğmesini kullan.
 4. **Parlaklık** sürgüsünü hareket ettir. Seçili sürgüyü sağ ve sol ok tuşlarıyla birer puan değiştirebilirsin. Donanım destekliyorsa panel kısa bir beklemenin ardından monitörün bildirdiği değeri gösterir.
 
+## Başlangıç ve kısayollar
+
+Panelde **Ayarlar** düğmesine bas veya sistem tepsisindeki ay simgesine sağ tıklayıp **Ayarlar** seç. İki seçenek birbirinden bağımsızdır. İlk kurulumda ikisi de kapalıdır. Durum düğmesine tıkladığında değişiklik hemen kaydedilir.
+
+- **Windows ile başlat** açıkken Windows’ta oturum açtığında gece ışığı tercihlerin yüklenir ve parlak i2 yalnızca sistem tepsisinde çalışır. Paneli açmak için ay simgesine tıkla.
+- **Masaüstü kısayolu** masaüstüne bir kısayol ekler. Çift tıklayınca panel açılır. Uygulama tepside çalışıyorsa mevcut pencereyi gösterir.
+- Yalnızca elle açmak için ilk seçeneği kapalı tutup ikinciyi aç. Otomatik başlangıcı kapatmak açık uygulamayı sonlandırmaz.
+
+Önce ZIP’i kalıcı bir klasöre çıkar. Kısayollar çalıştırdığın dosyaya bağlanır. Uygulamayı taşırsan yeni konumdan açıp Ayarlar bölümünde **Güncelle** düğmesine tıkla. Windows’ta başlangıç devre dışı bırakılmışsa Görev Yöneticisi’ndeki Başlangıç uygulamalarını da kontrol et.
+
 ## Tek tıkla mod değiştir
 
 Ekranları ayrı ayrı ayarla. **+ Mod kaydet** düğmesine bas, örneğin “Akşam çalışması” yaz ve Enter’a bas. Tek sütunlu görünümde düğme **+ Kaydet** olarak görünür.
 
-- **Uygula** — Üst sırada modun adına tıkla. Bağlı ekranların parlaklığı, gece ışığı durumu, şiddeti ve saatleri birlikte değişir. Diğer sayfalardaki ekranlar da dahildir.
-- **Düzenle** — Modun adına sağ tıklayarak adını değiştir, mevcut ayarlarla güncelle veya sil. Sürgüleri oynatmak kayıtlı modu değiştirmez.
+- **Uygula** — Üst sırada modun adına tıkla. Bağlı ekranların parlaklığı, gece ışığı durumu ve şiddeti birlikte değişir. Diğer sayfalardaki ekranlar da dahildir.
+- **Düzenle** — Üç nokta menüsünden **Modları düzenle** seçeneğini aç. Modu yeniden adlandırabilir veya güncelleyebilirsin. Silmek için **Tepsiye gizle** yanındaki **Modu sil** düğmesine bas, listeden modu seç ve silmeyi onayla.
 - **Tüm modlar** — Üç nokta menüsü tüm kayıtları listeler. Panel gizliyken ay simgesine sağ tıkla ve **Modlar** menüsünü kullan.
 - **Monitör eşleştirme** — Kişisel modlar Windows ekran kimliklerine göre uygulanır. Kayıtta bulunmayan ekran aynı kalır. Kabloyu başka bir porta takmak kimliği değiştirebilir. Böyle bir durumda modu güncelle.
 
-Ders, Oyun ve Gece başlangıç örnekleridir. Tıklayana kadar hiçbir örnek uygulanmaz. Saatli bir mod seçildiğinde gece ışığı o anki yerel saate göre çalışır. Uygulama açılışta kendiliğinden bir modun parlaklığını uygulamaz.
+## Mod zamanlaması
+
+1. Üstten bir mod seç. Ekran kartındaki **Başlangıç** veya **Bitiş** düğmesine tıkla.
+2. Her iki saati de 24 saat biçiminde ayarla ve **Kaydet** düğmesine bas. Saatlerin altındaki anahtarla zamanlamayı aç veya kapat. Her iki kart da seçili modun ortak zamanlamasını gösterir.
+3. Gece yarısını geçen aralıklar kullanabilirsin. Örneğin Gece 22:15–07:00 arasında, Ders 07:00–12:30 arasında çalışabilir. Etkin aralıklar çakışamaz. Anahtarı kapattığında saatler saklanır.
+
+Uygulama açıkken zamanlayıcı, tepside de çalışır. Açılışta ve uyku dönüşünde o saate uygun modu uygular. Zaman aralığı bittiğinde sıradaki mod başlar. Sırada bir mod yoksa uygulama bu oturumda otomatik geçişten önceki ayarlara döner. Elle yaptığın değişiklikler bir sonraki planlı başlangıca kadar korunur.
+
+Yeni modların zamanlaması kapalıdır. 1.4 sürümünden gelen etkin modların bitiş saati bir sonraki etkin modun başlangıcıdır. Tek bir zamanlama varsa önerilen süre sekiz saattir. Saatleri istediğin gibi değiştirebilirsin.
 
 ## Parlaklık nasıl çalışıyor?
 
@@ -37,7 +55,6 @@ Donanım parlaklığı çıkışta korunur. Yazılımla karartma geçicidir. Pan
 ## Gece ışığı
 
 - **Hafif**, **Okuma** ve **Gece** sırasıyla %25, %50 ve %85 sıcaklık uygular. Günlük kullanımda şiddeti ayrıca ayarlayabilirsin.
-- **Saatli** her ekranın kendi başlangıç ve bitiş saatini kullanır. Varsayılan aralık 21.00–07.00’dır. Zamanlama için uygulama açık kalmalıdır.
 - **Işıkları kapat** tüm gece ışıklarını kapatır. Donanım parlaklığını değiştirmez.
 - **X** paneli bildirim alanına gizler. Ay simgesine sol tıklayarak açabilir, sağ tıklayıp **Çıkış** ile kapatabilirsin.
 
@@ -49,7 +66,7 @@ Renk filtresi önce ekranın gamma eğrisini kullanır. Sürücü izin vermezse 
 
 ## Veriler ve derleme
 
-Uygulama ağ bağlantısı kurmaz ve Windows başlangıcına otomatik eklenmez. Gece ışığı tercihleri ve modlar **%LOCALAPPDATA%\ParlakI2** klasöründeki **ekranlar.json** ve **modlar.json** içinde saklanır. Modların önceki kaydı **modlar.json.bak** içinde tutulabilir. Paylaşırken yalnızca sürüm ZIP’ini gönder.
+Uygulama ağ bağlantısı kurmaz. Başlangıç ve masaüstü kısayolları yalnızca mevcut Windows kullanıcı hesabına eklenir. Gece ışığı tercihleri ve modlar **%LOCALAPPDATA%\ParlakI2** klasöründeki **ekranlar.json** ve **modlar.json** içinde saklanır. Modların önceki kaydı **modlar.json.bak** içinde tutulabilir. Paylaşırken yalnızca sürüm ZIP’ini gönder.
 
 Kaynak koddan derlemek için Windows PowerShell’de depo klasöründe aşağıdaki komutu çalıştır.
 
@@ -57,4 +74,4 @@ Kaynak koddan derlemek için Windows PowerShell’de depo klasöründe aşağıd
 .\build.ps1 -Test
 ~~~
 
-Çıktı **dist\parlak i2.exe** dosyasıdır. Testler saat aralıklarını, parlaklık ölçeğini, renk dönüşümünü, panelin açılışını, modların saklanmasını ve uygulanmasını denetler. Fiziksel parlaklık ayarlarını değiştirmez. Donanım doğrulaması için her monitörde birer kademe değişiklik yapıp diğer ekranın değerini ve monitör menüsünü kontrol et.
+Çıktı **dist\parlak i2.exe** dosyasıdır. Testler mod zamanlamasını, saat çakışmalarını, parlaklık ölçeğini, renk dönüşümünü, panelin açılışını, modların saklanmasını ve uygulanmasını denetler. Fiziksel parlaklık ayarlarını değiştirmez. Donanım doğrulaması için her monitörde birer kademe değişiklik yapıp diğer ekranın değerini ve monitör menüsünü kontrol et.

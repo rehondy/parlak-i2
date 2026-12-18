@@ -1,19 +1,37 @@
-﻿parlak i2 1.2.1  |  Windows 10 ve 11 x64
+﻿parlak i2 1.5.0  |  Windows 10 ve 11 x64
 
 ZIP dosyasını çıkarıp parlak i2.exe dosyasını çalıştır. Önceki sürüm açıksa ay simgesine sağ tıklayıp Çıkış seç.
 Uygulama .NET Framework 4.8 kullanır. Bu sürüm dijital olarak imzalanmamıştır.
 
+Başlangıç ve kısayollar
+Panelde Ayarlar düğmesine bas veya sistem tepsisindeki ay simgesine sağ tıklayıp Ayarlar seç. İki seçenek birbirinden bağımsızdır. İlk kurulumda ikisi de kapalıdır. Durum düğmesine tıkladığında değişiklik hemen kaydedilir.
+
+- Windows ile başlat açıkken Windows’ta oturum açtığında gece ışığı tercihlerin yüklenir ve parlak i2 yalnızca sistem tepsisinde çalışır. Paneli açmak için ay simgesine tıkla.
+- Masaüstü kısayolu masaüstüne bir kısayol ekler. Çift tıklayınca panel açılır. Uygulama tepside çalışıyorsa mevcut pencereyi gösterir.
+- Yalnızca elle açmak için ilk seçeneği kapalı tutup ikinciyi aç. Otomatik başlangıcı kapatmak açık uygulamayı sonlandırmaz.
+
+Önce ZIP’i kalıcı bir klasöre çıkar. Kısayollar çalıştırdığın dosyaya bağlanır. Uygulamayı taşırsan yeni konumdan açıp Ayarlar bölümünde Güncelle düğmesine tıkla. Windows’ta başlangıç devre dışı bırakılmışsa Görev Yöneticisi’ndeki Başlangıç uygulamalarını da kontrol et.
+
 Modlar
 • Ders, Oyun ve Gece örneklerinden birine tıklayarak hemen uygula.
 • Ekranları ayrı ayrı ayarla. + Mod kaydet veya dar görünümde + Kaydet ile ad ver ve Enter’a bas.
-• Kaydettiğin moda tıkladığında aynı ekranların parlaklığı, gece ışığı, şiddeti ve zamanlaması yüklenir.
-• Adı değiştirmek, güncellemek veya silmek için moda sağ tıkla. Sürgülerle oynamak modu değiştirmez.
+• Kaydettiğin moda tıkladığında aynı ekranların parlaklığı, gece ışığı ve şiddeti yüklenir.
+• Üç nokta menüsünden Modları düzenle seçeneğine ulaşabilirsin. Silmek için Tepsiye gizle yanındaki Modu sil düğmesine bas ve modu seç. Sürgülerle oynamak modu değiştirmez.
 • Üç noktaya tıklayarak tüm modlara erişebilirsin. Ay simgesine sağ tıkladığında Modlar menüsü de görünür.
 
 Ekranlar
 • Monitörün kendi parlaklığı için DDC/CI açık olmalı. Yazılımla karartmada %100 normal görüntüdür.
-• Saatli modu seçtiğinde gece ışığı, uygulama açık olduğu sürece seçtiğin saatlerde çalışır.
 • X paneli gizler. Ay simgesinden Çıkış seçerek tamamen kapatabilirsin.
+
+Mod zamanlaması
+
+1. Üstten bir mod seç. Ekran kartındaki Başlangıç veya Bitiş düğmesine tıkla.
+2. Her iki saati de 24 saat biçiminde ayarla ve Kaydet düğmesine bas. Saatlerin altındaki anahtarla zamanlamayı aç veya kapat. Her iki kart da seçili modun ortak zamanlamasını gösterir.
+3. Gece yarısını geçen aralıklar kullanabilirsin. Örneğin Gece 22:15–07:00 arasında, Ders 07:00–12:30 arasında çalışabilir. Etkin aralıklar çakışamaz. Anahtarı kapattığında saatler saklanır.
+
+Uygulama açıkken zamanlayıcı, tepside de çalışır. Açılışta ve uyku dönüşünde o saate uygun modu uygular. Zaman aralığı bittiğinde sıradaki mod başlar. Sırada bir mod yoksa uygulama bu oturumda otomatik geçişten önceki ayarlara döner. Elle yaptığın değişiklikler bir sonraki planlı başlangıca kadar korunur.
+
+Yeni modların zamanlaması kapalıdır. 1.4 sürümünden gelen etkin modların bitiş saati bir sonraki etkin modun başlangıcıdır. Tek bir zamanlama varsa önerilen süre sekiz saattir. Saatleri istediğin gibi değiştirebilirsin.
 
 Modlar ve ekran ayarları bu bilgisayardaki kullanıcı hesabında %LOCALAPPDATA%\ParlakI2 klasöründe kalır.
 

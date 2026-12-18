@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Drawing;
@@ -15,7 +15,7 @@ using Timer = System.Windows.Forms.Timer;
 
 [assembly: System.Reflection.AssemblyTitle("parlak i2")]
 [assembly: System.Reflection.AssemblyProduct("parlak i2")]
-[assembly: System.Reflection.AssemblyVersion("1.2.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
 class Native
 {
     [DllImport("user32.dll")]
@@ -147,7 +147,7 @@ class Pref
 
     public bool Active()
     {
-        return Mode == 1 || (Mode == 2 && Night(DateTime.Now.Hour));
+        return Mode == 1;
     }
 }
 
@@ -342,7 +342,7 @@ static class Art
 class Chip : Button
 {
     public bool Active;
-    public Color Accent = Art.Gold;
+    public Color Accent = Art.Gold, Ink = Art.Text;
     bool hover;
     public Chip(Control owner, string label, int x, int y, int w, int h, Action act)
     {
@@ -377,7 +377,7 @@ class Chip : Button
         var r = ClientRectangle;
         r.Inflate(-1, -1);
         Art.Round(g, r, 9, Active ? Accent : hover ? Art.Rail : Art.C(0x2A3445));
-        Art.Txt(g, Text, 0, 0, Width, Height, 14, Active ? Art.Bg : Art.Text, true, true);
+        Art.Txt(g, Text, 0, 0, Width, Height, 14, Active ? Art.Bg : Ink, true, true);
         if (Focused && ShowFocusCues)
             ControlPaint.DrawFocusRectangle(g, new Rectangle(5, 5, Width - 10, Height - 10));
     }
@@ -491,7 +491,7 @@ partial class Card : UserControl
 {
     public Display D;
     public Bar heat, light;
-    public Chip off, on, auto;
+    public Chip off, on;
     Chip[] levels;
     Timer delay = new Timer
     {
@@ -502,70 +502,22 @@ partial class Card : UserControl
         Interval = 60
     };
     Home home;
-    string Hour(int hour)
-    {
-        return hour.ToString("00") + ":00";
-    }
-
-    Chip Hours(int x, bool first)
-    {
-        Chip cb = null;
-        cb = new Chip(this, Hour(first ? D.P.Begin : D.P.End), x, 419, 85, 34, delegate
-        {
-            var menu = new ContextMenuStrip
-            {
-                ShowImageMargin = false,
-                Font = Art.F(14)
-            };
-            for (int i = 0; i < 24; i++)
-            {
-                int hr = i;
-                var it = menu.Items.Add(Hour(i), null, delegate
-                {
-                    if (first)
-                        D.P.Begin = hr;
-                    else
-                        D.P.End = hr;
-                    cb.Text = Hour(hr);
-                    Mode(2);
-                });
-                if (hr == (first ? D.P.End : D.P.Begin))
-                    it.Enabled = false;
-            }
-
-            menu.Closed += delegate
-            {
-                if (IsHandleCreated)
-                    BeginInvoke((Action)delegate
-                    {
-                        menu.Dispose();
-                    });
-            };
-            menu.Show(cb, new Point(0, cb.Height));
-        });
-        cb.AccessibleName = first ? "Başlangıç saati" : "Bitiş saati";
-        return cb;
-    }
-
     public Card(Home h, Display d, int x)
     {
         D = d;
         home = h;
         BackColor = Art.Panel;
         DoubleBuffered = true;
-        Bounds = new Rectangle(x, 143, 360, 507);
-        off = new Chip(this, "Kapalı", 24, 99, 100, 37, delegate
+        Bounds = new Rectangle(x, 143, 360, 536);
+        off = new Chip(this, "Kapalı", 24, 99, 152, 37, delegate
         {
             Mode(0);
         });
-        on = new Chip(this, "Açık", 130, 99, 100, 37, delegate
+        on = new Chip(this, "Açık", 184, 99, 152, 37, delegate
         {
             Mode(1);
         });
-        auto = new Chip(this, "Saatli", 236, 99, 100, 37, delegate
-        {
-            Mode(2);
-        });
+        AddScheduleControls();
         heat = new Bar(this, 185, true, D.P.Power);
         heat.Changed = delegate (int v)
         {
@@ -625,8 +577,6 @@ partial class Card : UserControl
             delay.Stop();
             WriteLight();
         };
-        startTime = Hours(137, true);
-        endTime = Hours(251, false);
         UpdateState();
     }
 
@@ -666,6 +616,7 @@ partial class Card : UserControl
         D.Brightness = result == null ? 100 : result.Value;
         D.Status = "";
         light.Value = D.Brightness;
+        home.RememberBrightness(this);
         light.Enabled = true;
         FlushMode();
         home.UpdateSelection();
@@ -748,7 +699,6 @@ partial class Card : UserControl
     {
         off.Active = D.P.Mode == 0;
         on.Active = D.P.Mode == 1;
-        auto.Active = D.P.Mode == 2;
         off.Accent = Art.C(0xD4DFEE);
         for (int i = 0; i < 3; i++)
             levels[i].Active = heat.Value == new[]
@@ -794,18 +744,16 @@ partial class Card : UserControl
         using (var pen = new Pen(Art.Rail))
         {
             g.DrawLine(pen, 25, 278, 335, 278);
-            g.DrawLine(pen, 25, 396, 335, 396);
+            g.DrawLine(pen, 25, 390, 335, 390);
         }
 
         Art.Txt(g, "Parlaklık", 25, 289, 198, 29, 17, Art.Text, true);
         Art.Txt(g, light.Enabled ? "%" + light.Value : "—", 273, 289, 66, 29, 18, Art.Blue, true, true);
         Art.Txt(g, DriverLabel(), 25, 354, 313, 24, 13, Art.Muted);
-        Art.Txt(g, "Zamanlama", 25, 421, 110, 30, 15, Art.Text, true);
-        Art.Txt(g, "–", 219, 421, 32, 28, 16, Art.Muted, true, true);
-        string txt = active ? (D.Filter != null ? "Etkin  ·  Renk katmanı" : "Gece ışığı etkin") : D.P.Mode == 2 ? "Başlangıç saati bekleniyor" : "Gece ışığı kapalı";
+        string txt = active ? (D.Filter != null ? "Etkin  ·  Renk katmanı" : "Gece ışığı etkin") : "Gece ışığı kapalı";
         using (var b = new SolidBrush(active ? Art.Gold : Art.Muted))
-            g.FillEllipse(b, 26, 474, 8, 8);
-        Art.Txt(g, txt, 43, 464, 290, 26, 14, active ? Art.Gold : Art.Muted);
+            g.FillEllipse(b, 26, 504, 8, 8);
+        Art.Txt(g, txt, 43, 494, 290, 26, 14, active ? Art.Gold : Art.Muted);
     }
 }
 
@@ -846,6 +794,31 @@ class LabelWindow : Form
 
 partial class Home : Form
 {
+    bool startHidden;
+
+    // Run the normal form message loop, including session end and display events,
+    // but suppress its first show when launched from the Windows Startup folder.
+    protected override void SetVisibleCore(bool value)
+    {
+        if (value && startHidden)
+        {
+            startHidden = false;
+            var handle = Handle;
+            base.SetVisibleCore(false);
+            return;
+        }
+        base.SetVisibleCore(value);
+    }
+
+    void Settings()
+    {
+        using (var dialog = new LaunchSettings())
+        {
+            if (Visible) dialog.ShowDialog(this);
+            else dialog.ShowDialog();
+        }
+    }
+
     public static JavaScriptSerializer Json = new JavaScriptSerializer();
     static string DataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ParlakI2", "ekranlar.json");
     Dictionary<string, Pref> prefs = new Dictionary<string, Pref>();
@@ -853,7 +826,7 @@ partial class Home : Form
     NotifyIcon tray;
     Timer clock = new Timer
     {
-        Interval = 10000
+        Interval = 1000
     }, rebuild = new Timer
     {
         Interval = 1300
@@ -880,8 +853,15 @@ partial class Home : Form
         {
         }
 
+        // Freeze old live timers at their current state once. No background
+        // screen timer remains after migrating to explicit mode schedules.
+        var legacyTimers = prefs.Values.Where(p => p != null && p.Mode == 2).ToArray();
+        int hour = DateTime.Now.Hour;
+        foreach (var pref in legacyTimers) pref.Mode = pref.Night(hour) ? 1 : 0;
+        if (legacyTimers.Length != 0) Save();
         ReadModes();
-        Build();
+        var initialMode = PendingMode(DateTime.Now);
+        Build(initialMode);
         if (Test)
             return;
         var menu = new ContextMenuStrip();
@@ -892,6 +872,8 @@ partial class Home : Form
         quickModes = new ToolStripMenuItem("Modlar");
         menu.Items.Add(quickModes);
         FillTray();
+        UpdateSelection();
+        menu.Items.Add("Ayarlar", null, delegate { Settings(); });
         menu.Items.Add("Tüm gece ışıklarını kapat", null, delegate
         {
             ResetLights();
@@ -913,17 +895,7 @@ partial class Home : Form
             if (args.Button == MouseButtons.Left)
                 Open();
         };
-        clock.Tick += delegate
-        {
-            foreach (var c in Cards)
-            {
-                if (c.D.P.Mode == 2)
-                {
-                    c.D.Apply();
-                    c.UpdateState();
-                }
-            }
-        };
+        clock.Tick += delegate { CheckSchedule(DateTime.Now); };
         clock.Start();
         rebuild.Tick += delegate
         {
@@ -1003,7 +975,7 @@ partial class Home : Form
     }
 
     int pendingScan;
-    void Build()
+    void Build(SavedMode initialMode = null)
     {
         var screens = Screen.AllScreens.OrderBy(s => s.Bounds.X).ThenBy(s => s.Bounds.Y).ToArray();
         // During a switch Windows can briefly return only a device name.
@@ -1039,9 +1011,9 @@ partial class Home : Form
         columns = newColumns;
         int w = 30 + 378 * columns;
         AutoScroll = true;
-        int height = Math.Min(721, Math.Max(400, area.Height - 54));
-        ClientSize = new Size(w + (height < 721 ? SystemInformation.VerticalScrollBarWidth : 0), height);
-        AutoScrollMinSize = new Size(0, 721);
+        int height = Math.Min(750, Math.Max(400, area.Height - 54));
+        ClientSize = new Size(w + (height < 750 ? SystemInformation.VerticalScrollBarWidth : 0), height);
+        AutoScrollMinSize = new Size(0, 750);
         if (reuse)
         {
             VerifyLights();
@@ -1059,19 +1031,24 @@ partial class Home : Form
         {
             var d = displays[i];
             Pref p;
-            if (prefs.TryGetValue(d.Id, out p) && p != null && p.Power >= 1 && p.Power <= 100 && p.Mode >= 0 && p.Mode <= 2 && p.Begin >= 0 && p.Begin < 24 && p.End >= 0 && p.End < 24)
+            if (prefs.TryGetValue(d.Id, out p) && p != null && p.Power >= 1 && p.Power <= 100 && p.Mode >= 0 && p.Mode <= 1 && p.Begin >= 0 && p.Begin < 24 && p.End >= 0 && p.End < 24)
                 d.P = p;
             prefs[d.Id] = d.P;
             var c = new Card(this, d, 24 + (i % columns) * 378);
             Cards.Add(c);
             Controls.Add(c);
-            if (!Test) d.Apply(true);
+            if (!Test && (initialMode == null || initialMode.For(d.Id) == null)) d.Apply(true);
             c.UpdateState();
         }
 
         InitModeRow(w);
+        if (initialMode != null) StartTimerMode(initialMode);
+        bool compact = w < 500;
+        int identifyX = compact ? w - 91 : w - 159;
+        int settingsX = identifyX - (compact ? 86 : 105);
+        new Chip(this, "Ayarlar", settingsX, 29, identifyX - settingsX - 7, 39, Settings);
         if (screens.Length > columns)
-            next = new Chip(this, "", w - 239, 29, 76, 39, delegate
+            next = new Chip(this, "", settingsX - (compact ? 68 : 83), 29, compact ? 61 : 76, 39, delegate
             {
                 page++;
                 LayoutPage();
@@ -1080,20 +1057,19 @@ partial class Home : Form
         if (IsHandleCreated)
             foreach (var c in Cards)
                 c.Detect();
-        new Chip(this, "Ekranları tanı", w - 159, 29, 136, 39, delegate
+        new Chip(this, compact ? "Tanı" : "Ekranları tanı", identifyX, 29, w - identifyX - 23, 39, delegate
         {
             foreach (var c in Cards)
                 new LabelWindow(c.D);
         });
-        new Chip(this, "Işıkları kapat", w - 163, 665, 140, 37, delegate
-        {
-            ResetLights();
-        });
-        if (w > 500)
-            new Chip(this, "Tepsiye gizle", w - 311, 665, 140, 37, delegate
-            {
-                Hide();
-            });
+        int bw = compact ? 115 : 140;
+        int gap = compact ? 7 : 8;
+        int right = w - 24 - bw;
+        new Chip(this, "Işıkları kapat", right, 694, bw, 37, ResetLights);
+        new Chip(this, "Tepsiye gizle", right - bw - gap, 694, bw, 37, Hide);
+        Chip remove = null;
+        remove = new Chip(this, "Modu sil", right - 2 * (bw + gap), 694, bw, 37, delegate { DeleteMenu(remove); });
+        remove.Ink = Art.C(0xFFAAA6);
         Invalidate();
     }
 
@@ -1134,10 +1110,9 @@ partial class Home : Form
         g.SmoothingMode = SmoothingMode.AntiAlias;
         int dy = AutoScrollPosition.Y;
         Art.Moon(g, 26, 23 + dy, 42, BackColor);
-        Art.Txt(g, "parlak i2", 79, (ClientSize.Width > 500 ? 9 : 22) + dy, ClientSize.Width > 500 ? 155 : 88, 42, ClientSize.Width > 500 ? 27 : 19, Art.Text, true);
-        if (ClientSize.Width > 500)
-            Art.Txt(g, "Tek tıkla uygula, sağ tıkla düzenle.", 81, 48 + dy, 435, 23, 14, Art.Muted);
-        Art.Txt(g, saveError ? "Ayarlar kaydedilemedi." : hint.Length > 0 ? hint : ClientSize.Width > 500 ? "Modlar tüm bağlı ekranların ayarlarını saklar." : "Sağ tıkla ve düzenle", 25, 666 + dy, ClientSize.Width - 345 + (ClientSize.Width < 500 ? 150 : 0), 36, 14, Art.Muted);
+        Art.Txt(g, "parlak i2", 79, 23 + dy, ClientSize.Width > 500 ? 155 : 88, 42, ClientSize.Width > 500 ? 27 : 19, Art.Text, true);
+        if (saveError || hint.Length > 0)
+            Art.Txt(g, saveError ? "Ayarlar kaydedilemedi." : hint, 25, (ClientSize.Width < 500 ? 667 : 695) + dy, ClientSize.Width < 500 ? 359 : 281, ClientSize.Width < 500 ? 26 : 36, 13, Art.Muted);
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -1186,13 +1161,14 @@ partial class Home : Form
             return;
         }
 
+        bool trayLaunch = args.Any(a => String.Equals(a, "--tray", StringComparison.OrdinalIgnoreCase));
         bool created;
         using (var mutex = new Mutex(true, @"Local\ParlakI2_Instance", out created))
         using (var evt = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ParlakI2_Show"))
         {
             if (!created)
             {
-                evt.Set();
+                if (!trayLaunch) evt.Set();
                 return;
             }
 
@@ -1210,6 +1186,7 @@ partial class Home : Form
                         h.Open();
                     h.CheckFocus();
                 };
+                h.startHidden = trayLaunch;
                 watch.Start();
                 Application.Run(h);
             }
@@ -1242,13 +1219,159 @@ partial class Home : Form
                 var before = h.Cards.ToArray();
                 h.Build();
                 if (!h.Cards.SequenceEqual(before) || h.Cards[0].light.Value != 35) return 7;
+                if (!h.Controls.OfType<Chip>().Any(b => b.Text == "Ayarlar")) return 8;
+                h.startHidden = true;
+                h.Show();
+                if (h.Visible || !h.IsHandleCreated || h.startHidden) return 9;
             }
+            if (!LaunchSettings.CheckLinks()) return 11;
+            if (!CheckScheduleRules()) return 12;
 
             return 0;
         }
         catch
         {
             return 10;
+        }
+    }
+}
+
+// Each link is its own setting. Only links created by this app may be changed.
+sealed class LaunchSettings : Form
+{
+    enum LinkState { Off, On, Moved, Other }
+    const string Marker = "parlak i2 | ";
+    static LinkState Link(string path, bool startup, bool? enable)
+    {
+        string exe = Application.ExecutablePath;
+        string args = startup ? "--tray" : "";
+        string description = Marker + (startup ? "Windows Startup" : "Desktop");
+        if (!File.Exists(path) && enable != true) return LinkState.Off;
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
+        dynamic link = null;
+        try
+        {
+            link = shell.CreateShortcut(path);
+            if (File.Exists(path))
+            {
+                if ((string)link.Description != description) return LinkState.Other;
+                if (enable == false)
+                {
+                    File.Delete(path);
+                    return LinkState.Off;
+                }
+                if (enable == null)
+                    return String.Equals((string)link.TargetPath, exe, StringComparison.OrdinalIgnoreCase)
+                        && (string)link.Arguments == args ? LinkState.On : LinkState.Moved;
+            }
+            link.TargetPath = exe;
+            link.WorkingDirectory = Path.GetDirectoryName(exe);
+            link.Arguments = args;
+            link.Description = description;
+            link.IconLocation = exe + ",0";
+            link.Save();
+            return LinkState.On;
+        }
+        finally
+        {
+            if (link != null) Marshal.ReleaseComObject(link);
+            Marshal.ReleaseComObject(shell);
+        }
+    }
+
+    public LaunchSettings()
+    {
+        Text = "parlak i2 · Ayarlar";
+        BackColor = Art.Bg;
+        ForeColor = Art.Text;
+        Font = Art.F(14);
+        AutoScaleMode = AutoScaleMode.None;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = MinimizeBox = false;
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.CenterScreen;
+        ClientSize = new Size(466, 292);
+        Caption("Başlangıç ve kısayollar", 22, 20, 426, 32, 20, true);
+        AddSetting(true, 68, "Windows ile başlat", "Oturum açtığında yalnızca tepside çalışır.");
+        AddSetting(false, 150, "Masaüstü kısayolu", "Kısayola çift tıklayınca panel açılır.");
+        var done = new Chip(this, "Kapat", 340, 235, 104, 38, Close);
+        CancelButton = done;
+    }
+
+    void Caption(string text, int x, int y, int width, int height, int size, bool title)
+    {
+        Controls.Add(new Label { Text = text, Bounds = new Rectangle(x,y,width,height),
+            TextAlign = ContentAlignment.MiddleLeft, ForeColor = title ? Art.Text : Art.Muted,
+            Font = Art.F(size, title), UseMnemonic = false });
+    }
+
+    void AddSetting(bool startup, int top, string title, string detail)
+    {
+        Caption(title, 22, top, 306, 26, 16, true);
+        Caption(detail, 22, top + 27, 310, 34, 13, false);
+        var button = new Chip(this, "", 340, top + 8, 104, 39, delegate { });
+        Action<bool> refresh = delegate(bool toggle)
+        {
+            try
+            {
+                var folder = startup ? Environment.SpecialFolder.Startup : Environment.SpecialFolder.DesktopDirectory;
+                string dir = Environment.GetFolderPath(folder);
+                if (String.IsNullOrEmpty(dir)) throw new DirectoryNotFoundException();
+                string path = Path.Combine(dir, "parlak i2.lnk");
+                var status = Link(path, startup, null);
+                if (toggle)
+                {
+                    if (status == LinkState.Other)
+                    {
+                        MessageBox.Show(this, "Bu klasörde aynı adlı başka bir kısayol var. Önce onu yeniden adlandır.\n" + path,
+                            Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    bool turnOn = status != LinkState.On;
+                    Link(path, startup, turnOn);
+                    status = Link(path, startup, null);
+                    if (status != (turnOn ? LinkState.On : LinkState.Off))
+                        throw new IOException("Kısayol doğrulanamadı.");
+                }
+                button.Active = status == LinkState.On;
+                button.Text = status == LinkState.On ? "Açık" : status == LinkState.Off ? "Kapalı" :
+                    status == LinkState.Moved ? "Güncelle" : "Çakışma";
+            }
+            catch (Exception ex)
+            {
+                button.Text = "Tekrar dene";
+                button.Active = false;
+                if (toggle) MessageBox.Show(this, "Kısayol ayarlanamadı.\n" + ex.Message,
+                    Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            button.AccessibleName = title + ", " + button.Text;
+            button.Invalidate();
+        };
+        button.Click += delegate { refresh(true); };
+        refresh(false);
+    }
+
+    public static bool CheckLinks()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "ParlakI2-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        string boot = Path.Combine(dir, "Boot.lnk"), desk = Path.Combine(dir, "Desk.lnk");
+        try
+        {
+            Link(boot, true, true);
+            Link(desk, false, true);
+            if (Link(boot, true, null) != LinkState.On || Link(desk, false, null) != LinkState.On) return false;
+            if (Link(desk, true, false) != LinkState.Other || !File.Exists(desk)) return false;
+            Link(boot, true, false);
+            if (File.Exists(boot) || Link(desk, false, null) != LinkState.On) return false;
+            Link(desk, false, false);
+            return !File.Exists(desk);
+        }
+        finally
+        {
+            File.Delete(boot);
+            File.Delete(desk);
+            Directory.Delete(dir);
         }
     }
 }
