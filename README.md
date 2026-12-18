@@ -75,3 +75,10 @@ Kaynak koddan derlemek için Windows PowerShell’de depo klasöründe aşağıd
 ~~~
 
 Çıktı **dist\parlak i2.exe** dosyasıdır. Testler mod zamanlamasını, saat çakışmalarını, parlaklık ölçeğini, renk dönüşümünü, panelin açılışını, modların saklanmasını ve uygulanmasını denetler. Fiziksel parlaklık ayarlarını değiştirmez. Donanım doğrulaması için her monitörde birer kademe değişiklik yapıp diğer ekranın değerini ve monitör menüsünü kontrol et.
+
+
+## Lisans
+
+parlak i2 uygulamasının bu depodan sunulan resmî sürümleri ve projeye ait içerikler [Ticari Olmayan Kullanım Lisansı](LICENSE.md) kapsamındadır. Kişisel ve ticari olmayan kullanım ücretsizdir. Ticari kullanım, satış ve yeniden dağıtım için önceden yazılı izin gerekir. Resmî indirme bağlantılarını paylaşabilirsiniz.
+
+Üçüncü taraf bileşenlerinin kendi lisansları ve daha önce verilmiş izinler saklıdır.
