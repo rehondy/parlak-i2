@@ -13,6 +13,17 @@ Windows’ta her monitörün parlaklığını ve gece ışığını ayrı ayarla
 3. **Ekranları tanı** düğmesi her ekranda numarasını kısa süre gösterir. Kartlar soldan sağa sıralanır. Ek ekranlar için üstteki sayfa düğmesini kullan.
 4. **Parlaklık** sürgüsünü hareket ettir. Seçili sürgüyü sağ ve sol ok tuşlarıyla birer puan değiştirebilirsin. Donanım destekliyorsa panel kısa bir beklemenin ardından monitörün bildirdiği değeri gösterir.
 
+## Tek tıkla mod değiştir
+
+Ekranları ayrı ayrı ayarla. **+ Mod kaydet** düğmesine bas, örneğin “Akşam çalışması” yaz ve Enter’a bas. Tek sütunlu görünümde düğme **+ Kaydet** olarak görünür.
+
+- **Uygula** — Üst sırada modun adına tıkla. Bağlı ekranların parlaklığı, gece ışığı durumu, şiddeti ve saatleri birlikte değişir. Diğer sayfalardaki ekranlar da dahildir.
+- **Düzenle** — Modun adına sağ tıklayarak adını değiştir, mevcut ayarlarla güncelle veya sil. Sürgüleri oynatmak kayıtlı modu değiştirmez.
+- **Tüm modlar** — Üç nokta menüsü tüm kayıtları listeler. Panel gizliyken ay simgesine sağ tıkla ve **Modlar** menüsünü kullan.
+- **Monitör eşleştirme** — Kişisel modlar Windows ekran kimliklerine göre uygulanır. Kayıtta bulunmayan ekran aynı kalır. Kabloyu başka bir porta takmak kimliği değiştirebilir. Böyle bir durumda modu güncelle.
+
+Ders, Oyun ve Gece başlangıç örnekleridir. Tıklayana kadar hiçbir örnek uygulanmaz. Saatli bir mod seçildiğinde gece ışığı o anki yerel saate göre çalışır. Uygulama açılışta kendiliğinden bir modun parlaklığını uygulamaz.
+
 ## Parlaklık nasıl çalışıyor?
 
 | Paneldeki gösterge | Etkisi |
@@ -34,7 +45,7 @@ Renk filtresi önce ekranın gamma eğrisini kullanır. Sürücü izin vermezse 
 
 ## Veriler ve derleme
 
-Uygulama ağ bağlantısı kurmaz ve Windows başlangıcına otomatik eklenmez. Gece ışığı tercihleri ve yerel ekran kimlikleri yalnızca **%LOCALAPPDATA%\ParlakI2\ekranlar.json** içinde tutulur. Paylaşırken yalnızca sürüm ZIP’ini gönder.
+Uygulama ağ bağlantısı kurmaz ve Windows başlangıcına otomatik eklenmez. Gece ışığı tercihleri ve modlar **%LOCALAPPDATA%\ParlakI2** klasöründeki **ekranlar.json** ve **modlar.json** içinde saklanır. Modların önceki kaydı **modlar.json.bak** içinde tutulabilir. Paylaşırken yalnızca sürüm ZIP’ini gönder.
 
 Kaynak koddan derlemek için Windows PowerShell’de depo klasöründe aşağıdaki komutu çalıştır.
 
@@ -42,4 +53,4 @@ Kaynak koddan derlemek için Windows PowerShell’de depo klasöründe aşağıd
 .\build.ps1 -Test
 ~~~
 
-Çıktı **dist\parlak i2.exe** dosyasıdır. Testler saat aralıklarını, parlaklık ölçeğini, renk dönüşümünü ve panelin açılışını denetler. Fiziksel parlaklık ayarlarını değiştirmez. Donanım doğrulaması için her monitörde birer kademe değişiklik yapıp diğer ekranın değerini ve monitör menüsünü kontrol et.
+Çıktı **dist\parlak i2.exe** dosyasıdır. Testler saat aralıklarını, parlaklık ölçeğini, renk dönüşümünü, panelin açılışını, modların saklanmasını ve uygulanmasını denetler. Fiziksel parlaklık ayarlarını değiştirmez. Donanım doğrulaması için her monitörde birer kademe değişiklik yapıp diğer ekranın değerini ve monitör menüsünü kontrol et.

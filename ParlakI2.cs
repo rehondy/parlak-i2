@@ -15,7 +15,7 @@ using Timer = System.Windows.Forms.Timer;
 
 [assembly: System.Reflection.AssemblyTitle("parlak i2")]
 [assembly: System.Reflection.AssemblyProduct("parlak i2")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 class Native
 {
     [DllImport("user32.dll")]
@@ -472,7 +472,7 @@ class Bar : Control
     }
 }
 
-class Card : UserControl
+partial class Card : UserControl
 {
     public Display D;
     public Bar heat, light;
@@ -538,7 +538,7 @@ class Card : UserControl
         home = h;
         BackColor = Art.Panel;
         DoubleBuffered = true;
-        Bounds = new Rectangle(x, 100, 360, 507);
+        Bounds = new Rectangle(x, 143, 360, 507);
         off = new Chip(this, "Kapalı", 24, 99, 100, 37, delegate
         {
             Mode(0);
@@ -594,8 +594,10 @@ class Card : UserControl
         light.Enabled = false;
         light.Changed = delegate (int v)
         {
+            pendingMode = -1;
             delay.Stop();
             delay.Start();
+            home.ManualEdit();
             Invalidate();
         };
         delay.Tick += delegate
@@ -603,8 +605,8 @@ class Card : UserControl
             delay.Stop();
             WriteLight();
         };
-        Hours(137, true);
-        Hours(251, false);
+        startTime = Hours(137, true);
+        endTime = Hours(251, false);
         UpdateState();
     }
 
@@ -637,21 +639,23 @@ class Card : UserControl
         busy = true;
         var result = await Task.Run(() => MonitorControl.Run(D, MonitorControl.Kind.Pending, -1));
         busy = false;
-        if (IsDisposed || ticket != request || delay.Enabled || light.Capture)
-            return;
-        if (result == null && D.Driver != MonitorControl.Kind.Pending)
-            return;
+        if (IsDisposed || delay.Enabled || light.Capture) return;
+        if (ticket != request && pendingMode < 0) return;
+        if (result == null && D.Driver != MonitorControl.Kind.Pending) { FlushMode(); return; }
         D.Driver = result == null ? MonitorControl.Kind.Shade : result.Type;
         D.Brightness = result == null ? 100 : result.Value;
         D.Status = "";
         light.Value = D.Brightness;
         light.Enabled = true;
+        FlushMode();
+        home.UpdateSelection();
         Invalidate(true);
     }
 
     async void WriteLight()
     {
         int target = light.Value;
+        if (Home.Test) { D.Brightness = target; return; }
         if (D.Driver == MonitorControl.Kind.Shade)
         {
             D.Dim(target);
@@ -685,7 +689,7 @@ class Card : UserControl
             return read;
         });
         busy = false;
-        if (IsDisposed || ticket != request || delay.Enabled || light.Capture)
+        if (IsDisposed || FlushMode() || ticket != request || delay.Enabled || light.Capture)
             return;
         if (result == null || (result.Value == D.Brightness && Math.Abs(target - result.Value) > 2))
         {
@@ -701,6 +705,7 @@ class Card : UserControl
             D.Status = Math.Abs(target - result.Value) > 2 ? "Ekranın bildirdiği değer gösteriliyor" : "";
         }
 
+        home.UpdateSelection();
         Invalidate(true);
     }
 
@@ -713,7 +718,8 @@ class Card : UserControl
 
     void Commit()
     {
-        D.Apply();
+        if (!Home.Test) D.Apply();
+        home.ManualEdit();
         home.Save();
         UpdateState();
     }
@@ -818,7 +824,7 @@ class LabelWindow : Form
     }
 }
 
-class Home : Form
+partial class Home : Form
 {
     public static JavaScriptSerializer Json = new JavaScriptSerializer();
     static string DataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ParlakI2", "ekranlar.json");
@@ -854,6 +860,7 @@ class Home : Form
         {
         }
 
+        ReadModes();
         Build();
         if (Test)
             return;
@@ -862,6 +869,9 @@ class Home : Form
         {
             Open();
         });
+        quickModes = new ToolStripMenuItem("Modlar");
+        menu.Items.Add(quickModes);
+        FillTray();
         menu.Items.Add("Tüm gece ışıklarını kapat", null, delegate
         {
             ResetLights();
@@ -946,6 +956,7 @@ class Home : Form
         foreach (var c in Cards)
             c.D.Release();
         Cards.Clear();
+        AutoScrollPosition = Point.Empty;
         while (Controls.Count > 0)
             Controls[0].Dispose();
         var screens = Screen.AllScreens.OrderBy(s => s.Bounds.X).ThenBy(s => s.Bounds.Y).ToArray();
@@ -954,8 +965,9 @@ class Home : Form
         columns = screens.Length > 1 && area.Width >= 820 ? 2 : 1;
         int w = 30 + 378 * columns;
         AutoScroll = true;
-        ClientSize = new Size(w, Math.Min(678, Math.Max(400, area.Height - 54)));
-        AutoScrollMinSize = new Size(0, 678);
+        int height = Math.Min(721, Math.Max(400, area.Height - 54));
+        ClientSize = new Size(w + (height < 721 ? SystemInformation.VerticalScrollBarWidth : 0), height);
+        AutoScrollMinSize = new Size(0, 721);
         for (int i = 0; i < screens.Length; i++)
         {
             var d = new Display(screens[i]);
@@ -970,6 +982,7 @@ class Home : Form
             c.UpdateState();
         }
 
+        InitModeRow(w);
         if (screens.Length > columns)
             next = new Chip(this, "", w - 239, 29, 76, 39, delegate
             {
@@ -985,12 +998,12 @@ class Home : Form
             foreach (var c in Cards)
                 new LabelWindow(c.D);
         });
-        new Chip(this, "Işıkları kapat", w - 163, 622, 140, 37, delegate
+        new Chip(this, "Işıkları kapat", w - 163, 665, 140, 37, delegate
         {
             ResetLights();
         });
         if (w > 500)
-            new Chip(this, "Tepsiye gizle", w - 311, 622, 140, 37, delegate
+            new Chip(this, "Tepsiye gizle", w - 311, 665, 140, 37, delegate
             {
                 Hide();
             });
@@ -1032,11 +1045,12 @@ class Home : Form
     {
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        Art.Moon(g, 26, 27, 42, BackColor);
-        Art.Txt(g, "parlak i2", 79, ClientSize.Width > 500 ? 14 : 22, ClientSize.Width > 500 ? 155 : 105, 42, ClientSize.Width > 500 ? 27 : 21, Art.Text, true);
+        int dy = AutoScrollPosition.Y;
+        Art.Moon(g, 26, 23 + dy, 42, BackColor);
+        Art.Txt(g, "parlak i2", 79, (ClientSize.Width > 500 ? 9 : 22) + dy, ClientSize.Width > 500 ? 155 : 88, 42, ClientSize.Width > 500 ? 27 : 19, Art.Text, true);
         if (ClientSize.Width > 500)
-            Art.Txt(g, "Her ekranın renk sıcaklığını ayrı ayarla.", 84, 54, 450, 23, 14, Art.Muted);
-        Art.Txt(g, saveError ? "Ayarlar kaydedilemedi." : ClientSize.Width > 500 ? "Saatli mod her gün seçtiğin aralıkta çalışır." : "Saatler yerel saattir.", 25, 623, ClientSize.Width - 345 + (ClientSize.Width < 500 ? 150 : 0), 36, 14, Art.Muted);
+            Art.Txt(g, "Tek tıkla uygula, sağ tıkla düzenle.", 81, 48 + dy, 435, 23, 14, Art.Muted);
+        Art.Txt(g, saveError ? "Ayarlar kaydedilemedi." : hint.Length > 0 ? hint : ClientSize.Width > 500 ? "Modlar tüm bağlı ekranların ayarlarını saklar." : "Sağ tıkla ve düzenle", 25, 666 + dy, ClientSize.Width - 345 + (ClientSize.Width < 500 ? 150 : 0), 36, 14, Art.Muted);
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -1058,8 +1072,13 @@ class Home : Form
             SystemEvents.DisplaySettingsChanged -= Changed;
             clock.Dispose();
             rebuild.Dispose();
+            modeTips.Dispose();
             if (tray != null)
+            {
+                var menu = tray.ContextMenuStrip;
                 tray.Dispose();
+                if (menu != null) menu.Dispose();
+            }
             foreach (var c in Cards)
                 c.D.Release();
         }
@@ -1131,6 +1150,7 @@ class Home : Form
             {
                 if (h.Text != "parlak i2" || h.Cards.Count != Screen.AllScreens.Length)
                     return 5;
+                if (!h.CheckModes()) return 6;
             }
 
             return 0;
