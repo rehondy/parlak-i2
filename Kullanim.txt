@@ -1,0 +1,21 @@
+﻿parlak i2 1.2.1  |  Windows 10 ve 11 x64
+
+ZIP dosyasını çıkarıp parlak i2.exe dosyasını çalıştır. Önceki sürüm açıksa ay simgesine sağ tıklayıp Çıkış seç.
+Uygulama .NET Framework 4.8 kullanır. Bu sürüm dijital olarak imzalanmamıştır.
+
+Modlar
+• Ders, Oyun ve Gece örneklerinden birine tıklayarak hemen uygula.
+• Ekranları ayrı ayrı ayarla. + Mod kaydet veya dar görünümde + Kaydet ile ad ver ve Enter’a bas.
+• Kaydettiğin moda tıkladığında aynı ekranların parlaklığı, gece ışığı, şiddeti ve zamanlaması yüklenir.
+• Adı değiştirmek, güncellemek veya silmek için moda sağ tıkla. Sürgülerle oynamak modu değiştirmez.
+• Üç noktaya tıklayarak tüm modlara erişebilirsin. Ay simgesine sağ tıkladığında Modlar menüsü de görünür.
+
+Ekranlar
+• Monitörün kendi parlaklığı için DDC/CI açık olmalı. Yazılımla karartmada %100 normal görüntüdür.
+• Saatli modu seçtiğinde gece ışığı, uygulama açık olduğu sürece seçtiğin saatlerde çalışır.
+• X paneli gizler. Ay simgesinden Çıkış seçerek tamamen kapatabilirsin.
+
+Modlar ve ekran ayarları bu bilgisayardaki kullanıcı hesabında %LOCALAPPDATA%\ParlakI2 klasöründe kalır.
+
+Tam ekran oyunlar
+Oyun açılırken aynı monitör bağlı kaldığı sürece parlak i2 gece filtresini kaldırmaz. Ekran ayarı veya etkin pencere değiştiğinde renk ayarını kontrol eder. Sürücü renkleri sıfırlarsa filtreyi yeniden uygular. Tam ekrana geçerken kısa bir parlama hâlâ olursa oyunda kenarlıksız pencere modunu deneyebilirsin.

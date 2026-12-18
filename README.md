@@ -43,6 +43,10 @@ Donanım parlaklığı çıkışta korunur. Yazılımla karartma geçicidir. Pan
 
 Renk filtresi önce ekranın gamma eğrisini kullanır. Sürücü izin vermezse renk katmanına geçer. HDR, tam ekran oyunlar, renk profilleri ve Windows Gece Işığı sonucu etkileyebilir. Ortam ışığı sensörü kullanılmaz.
 
+### Tam ekran oyunlar
+
+1.2.1 sürümü, çözünürlük veya yenileme hızı değiştiğinde aynı monitördeki filtreyi ve yazılımla karartmayı korur. Ekran ayarı veya etkin pencere değiştiğinde gamma eğrisini kontrol eder. Filtre yerindeyse yeniden yazmaz. Oyun ya da sürücü renkleri sıfırladığında gece ışığını tekrar uygular. Tam ekran geçişinde kısa bir parlama devam ederse oyunda kenarlıksız pencere modunu deneyebilirsin.
+
 ## Veriler ve derleme
 
 Uygulama ağ bağlantısı kurmaz ve Windows başlangıcına otomatik eklenmez. Gece ışığı tercihleri ve modlar **%LOCALAPPDATA%\ParlakI2** klasöründeki **ekranlar.json** ve **modlar.json** içinde saklanır. Modların önceki kaydı **modlar.json.bak** içinde tutulabilir. Paylaşırken yalnızca sürüm ZIP’ini gönder.

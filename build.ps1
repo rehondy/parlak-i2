@@ -7,6 +7,7 @@ try {
     New-Item -ItemType Directory -Force -Path .\dist | Out-Null
     & $csc /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /win32icon:moon.ico /reference:System.Web.Extensions.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Management.dll '/out:dist\parlak i2.exe' ParlakI2.cs MonitorControl.cs Modes.cs
     if ($LASTEXITCODE -ne 0) {throw 'Derleme başarısız.'}
+    Copy-Item -LiteralPath .\Kullanim.txt -Destination .\dist\Kullanim.txt -Force
     if ($Test) {
         $result = Start-Process -FilePath "$PSScriptRoot\dist\parlak i2.exe" -ArgumentList '--test' -Wait -PassThru -WindowStyle Hidden
         if ($result.ExitCode -ne 0) {throw 'Test başarısız.'}

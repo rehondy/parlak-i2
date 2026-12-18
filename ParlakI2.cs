@@ -15,11 +15,13 @@ using Timer = System.Windows.Forms.Timer;
 
 [assembly: System.Reflection.AssemblyTitle("parlak i2")]
 [assembly: System.Reflection.AssemblyProduct("parlak i2")]
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.1.0")]
 class Native
 {
     [DllImport("user32.dll")]
     public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetForegroundWindow();
     [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
     static extern IntPtr CreateDC(string driver, string device, string output, IntPtr config);
     [DllImport("gdi32.dll")]
@@ -167,6 +169,13 @@ class Display
         Name = MonitorControl.Model(Id, "Monitör " + Number);
     }
 
+    public void MoveTo(Screen screen)
+    {
+        Screen = screen;
+        if (Filter != null && Filter.Bounds != screen.Bounds) Filter.Bounds = screen.Bounds;
+        if (Dimmer != null && Dimmer.Bounds != screen.Bounds) Dimmer.Bounds = screen.Bounds;
+    }
+
     public MonitorControl.Kind Driver;
     public Shade Dimmer;
     public void Dim(int percent)
@@ -227,10 +236,10 @@ class Display
         Applied = 0;
     }
 
-    public void Apply()
+    public void Apply(bool verify = false)
     {
         int a = P.Active() ? P.Power : 0;
-        if (a == Applied)
+        if (a == Applied && (!verify || Last == null))
             return;
         if (a == 0)
         {
@@ -243,6 +252,12 @@ class Display
         if (Filter == null)
         {
             var current = Native.Read(Dev);
+            // A mode switch can temporarily make the gamma table unreadable.
+            // Never discard our baseline or add an overlay on top of an unknown ramp.
+            if (Last != null && current == null)
+                return;
+            if (a == Applied && Native.Same(current, Last))
+                return;
             if (Last == null || !Native.Same(current, Last))
                 Original = current;
             if (Original != null)
@@ -592,6 +607,11 @@ partial class Card : UserControl
 
         light = new Bar(this, 322, false, 100);
         light.Enabled = false;
+        if (D.Brightness >= 0 && D.Driver != MonitorControl.Kind.Pending)
+        {
+            light.Value = D.Brightness;
+            light.Enabled = true;
+        }
         light.Changed = delegate (int v)
         {
             pendingMode = -1;
@@ -941,36 +961,103 @@ partial class Home : Form
         }
     }
 
+    IntPtr foreground;
+    int followUp;
+    // The existing tray timer also catches games that reset gamma without
+    // changing resolution. Check on focus changes, never write continuously.
+    void CheckFocus()
+    {
+        if (!Cards.Any(c => c.D.Last != null)) return;
+        var window = Native.GetForegroundWindow();
+        if (window != foreground)
+        {
+            foreground = window;
+            followUp = 3;
+        }
+        else if (followUp == 0 || --followUp > 0)
+            return;
+        VerifyLights();
+    }
+
+    void VerifyLights()
+    {
+        if (Test || IsDisposed || Disposing) return;
+        foreach (var c in Cards)
+        {
+            if (c.D.Last == null) continue;
+            c.D.Apply(true);
+            if (c.D.Last == null) c.UpdateState();
+        }
+    }
+
     void Changed(object sender, EventArgs e)
     {
         if (IsHandleCreated && !IsDisposed)
             BeginInvoke((Action)delegate
             {
+                if (IsDisposed || Disposing) return;
                 rebuild.Stop();
                 rebuild.Start();
+                VerifyLights();
             });
     }
 
+    int pendingScan;
     void Build()
     {
-        foreach (var c in Cards)
-            c.D.Release();
-        Cards.Clear();
-        AutoScrollPosition = Point.Empty;
-        while (Controls.Count > 0)
-            Controls[0].Dispose();
         var screens = Screen.AllScreens.OrderBy(s => s.Bounds.X).ThenBy(s => s.Bounds.Y).ToArray();
-        next = null;
+        // During a switch Windows can briefly return only a device name.
+        // Let the monitor ID settle before treating it as a new display.
+        if (Cards.Count > 0 && pendingScan < 2 && (screens.Length == 0 ||
+            screens.Any(s => Cards.Any(c => c.D.Screen.DeviceName == s.DeviceName &&
+                c.D.Id != s.DeviceName && Native.Identity(s.DeviceName) == s.DeviceName))))
+        {
+            pendingScan++;
+            rebuild.Start();
+            return;
+        }
+        pendingScan = 0;
+        if (screens.Length == 0) return;
+        // A resolution/refresh change is not a disconnect. Keep gamma ownership,
+        // dimmer windows and in-flight brightness changes for the same output.
+        var previous = Cards.Select(c => c.D).ToList();
+        var displays = new List<Display>();
+        foreach (var screen in screens)
+        {
+            var d = previous.FirstOrDefault(x => x.Screen.DeviceName == screen.DeviceName && x.Current());
+            if (d == null) d = new Display(screen);
+            else
+            {
+                previous.Remove(d);
+                d.MoveTo(screen);
+            }
+            displays.Add(d);
+        }
         var area = Screen.FromControl(this).WorkingArea;
-        columns = screens.Length > 1 && area.Width >= 820 ? 2 : 1;
+        int newColumns = screens.Length > 1 && area.Width >= 820 ? 2 : 1;
+        bool reuse = columns == newColumns && Cards.Select(c => c.D).SequenceEqual(displays);
+        columns = newColumns;
         int w = 30 + 378 * columns;
         AutoScroll = true;
         int height = Math.Min(721, Math.Max(400, area.Height - 54));
         ClientSize = new Size(w + (height < 721 ? SystemInformation.VerticalScrollBarWidth : 0), height);
         AutoScrollMinSize = new Size(0, 721);
+        if (reuse)
+        {
+            VerifyLights();
+            foreach (var c in Cards) c.UpdateState();
+            return;
+        }
+
+        foreach (var removed in previous) removed.Release();
+        Cards.Clear();
+        AutoScrollPosition = Point.Empty;
+        while (Controls.Count > 0)
+            Controls[0].Dispose();
+        next = null;
         for (int i = 0; i < screens.Length; i++)
         {
-            var d = new Display(screens[i]);
+            var d = displays[i];
             Pref p;
             if (prefs.TryGetValue(d.Id, out p) && p != null && p.Power >= 1 && p.Power <= 100 && p.Mode >= 0 && p.Mode <= 2 && p.Begin >= 0 && p.Begin < 24 && p.End >= 0 && p.End < 24)
                 d.P = p;
@@ -978,7 +1065,7 @@ partial class Home : Form
             var c = new Card(this, d, 24 + (i % columns) * 378);
             Cards.Add(c);
             Controls.Add(c);
-            d.Apply();
+            if (!Test) d.Apply(true);
             c.UpdateState();
         }
 
@@ -1121,6 +1208,7 @@ partial class Home : Form
                 {
                     if (evt.WaitOne(0))
                         h.Open();
+                    h.CheckFocus();
                 };
                 watch.Start();
                 Application.Run(h);
@@ -1151,6 +1239,9 @@ partial class Home : Form
                 if (h.Text != "parlak i2" || h.Cards.Count != Screen.AllScreens.Length)
                     return 5;
                 if (!h.CheckModes()) return 6;
+                var before = h.Cards.ToArray();
+                h.Build();
+                if (!h.Cards.SequenceEqual(before) || h.Cards[0].light.Value != 35) return 7;
             }
 
             return 0;
