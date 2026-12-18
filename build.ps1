@@ -1,0 +1,15 @@
+﻿param([switch] $Test)
+$ErrorActionPreference = 'Stop'
+Push-Location -LiteralPath $PSScriptRoot
+try {
+    $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+    if (!(Test-Path -LiteralPath $csc)) {throw 'Windows x64 ve .NET Framework 4.8 gereklidir.'}
+    New-Item -ItemType Directory -Force -Path .\dist | Out-Null
+    & $csc /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /win32icon:moon.ico /reference:System.Web.Extensions.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Management.dll '/out:dist\parlak i2.exe' ParlakI2.cs MonitorControl.cs
+    if ($LASTEXITCODE -ne 0) {throw 'Derleme başarısız.'}
+    if ($Test) {
+        $result = Start-Process -FilePath "$PSScriptRoot\dist\parlak i2.exe" -ArgumentList '--test' -Wait -PassThru -WindowStyle Hidden
+        if ($result.ExitCode -ne 0) {throw 'Test başarısız.'}
+        Write-Output 'Testler geçti.'
+    }
+} finally { Pop-Location }

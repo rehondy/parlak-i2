@@ -1,0 +1,9 @@
+dist/
+*.exe
+*.pdb
+*.user
+ekranlar.json
+.vs/
+bin/
+obj/
+Thumbs.db
