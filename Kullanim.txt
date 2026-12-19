@@ -1,7 +1,17 @@
-﻿parlak i2 1.5.0  |  Windows 10 ve 11 x64
+﻿parlak i2 1.6.0  |  Windows 10 ve 11 x64
 
 ZIP dosyasını çıkarıp parlak i2.exe dosyasını çalıştır. Önceki sürüm açıksa ay simgesine sağ tıklayıp Çıkış seç.
 Uygulama .NET Framework 4.8 kullanır. Bu sürüm dijital olarak imzalanmamıştır.
+
+Güncellemeler
+Ay simgesine sağ tıkla ve Güncellemeler menüsünü aç. Şimdi kontrol et seçeneği yeni kararlı sürümü bulur, onayından sonra indirir, kurar ve uygulamayı yeniden başlatır. Otomatik kontrol, açılıştan yaklaşık 12 saniye sonra ve ardından 12 saatte bir çalışır. Bu kontrolü kapatabilirsin. Otomatik kur ve yeniden başlat seçeneği ilk kurulumda kapalıdır. Açarsan yeni sürüm, otomatik kontrolde ayrıca sormadan kurulur.
+
+Uygulama yalnızca rehondy/parlak-i2 deposundaki güncel kararlı Windows paketini kabul eder. GitHub'ın yayımladığı SHA-256 özeti, dosyalar ve uygulama sürümü kontrol edilir. Bu kontrol Windows yayıncı imzası değildir. GitHub'a yapılan isteklerde IP adresi ve uygulama sürümü GitHub'a iletilir. Ekran tercihleri gönderilmez.
+
+ZIP'in tamamını yazma iznin olan ayrı bir klasöre çıkar. Uygulamayı yönetici olarak çalıştırman gerekmez. Güncelleme klasöründe önceki uygulama previous.exe adıyla saklanır. Yeni sürüm açılmazsa uygulamayı kapat, önceki dosyayı ana klasöre parlak i2.exe adıyla geri kopyala. Ayarların kullanıcı profilinde kalır.
+
+Açılmıyorsa
+Windows 10 veya 11 x64 ve .NET Framework 4.8 gereklidir. Uygulama zaten açıksa ay simgesine bak. Bir güvenlik uyarısı görürsen korumayı kapatma. Hata metnini ve Windows sürümünü geliştiriciyle paylaş. Ticari olmayan kullanım lisansı LICENSE.md dosyasındadır.
 
 Başlangıç ve kısayollar
 Panelde Ayarlar düğmesine bas veya sistem tepsisindeki ay simgesine sağ tıklayıp Ayarlar seç. İki seçenek birbirinden bağımsızdır. İlk kurulumda ikisi de kapalıdır. Durum düğmesine tıkladığında değişiklik hemen kaydedilir.

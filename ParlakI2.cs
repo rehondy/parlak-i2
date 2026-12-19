@@ -15,7 +15,7 @@ using Timer = System.Windows.Forms.Timer;
 
 [assembly: System.Reflection.AssemblyTitle("parlak i2")]
 [assembly: System.Reflection.AssemblyProduct("parlak i2")]
-[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.6.0.0")]
 class Native
 {
     [DllImport("user32.dll")]
@@ -874,6 +874,7 @@ partial class Home : Form
         FillTray();
         UpdateSelection();
         menu.Items.Add("Ayarlar", null, delegate { Settings(); });
+        SetupUpdates(menu);
         menu.Items.Add("Tüm gece ışıklarını kapat", null, delegate
         {
             ResetLights();
@@ -1132,6 +1133,7 @@ partial class Home : Form
         if (disposing)
         {
             SystemEvents.DisplaySettingsChanged -= Changed;
+            updateTimer.Dispose();
             clock.Dispose();
             rebuild.Dispose();
             modeTips.Dispose();
@@ -1162,6 +1164,7 @@ partial class Home : Form
         }
 
         bool trayLaunch = args.Any(a => String.Equals(a, "--tray", StringComparison.OrdinalIgnoreCase));
+        string launch = null; bool hidden = false;
         bool created;
         using (var mutex = new Mutex(true, @"Local\ParlakI2_Instance", out created))
         using (var evt = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ParlakI2_Show"))
@@ -1189,8 +1192,10 @@ partial class Home : Form
                 h.startHidden = trayLaunch;
                 watch.Start();
                 Application.Run(h);
+                launch = h.restartPath; hidden = h.restartHidden;
             }
         }
+        if (launch != null) System.Diagnostics.Process.Start(launch,hidden ? "--tray" : "");
     }
 
     // Non-invasive tests: no changes to displays, settings or startup entries.

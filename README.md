@@ -64,9 +64,19 @@ Renk filtresi önce ekranın gamma eğrisini kullanır. Sürücü izin vermezse 
 
 1.2.1 sürümü, çözünürlük veya yenileme hızı değiştiğinde aynı monitördeki filtreyi ve yazılımla karartmayı korur. Ekran ayarı veya etkin pencere değiştiğinde gamma eğrisini kontrol eder. Filtre yerindeyse yeniden yazmaz. Oyun ya da sürücü renkleri sıfırladığında gece ışığını tekrar uygular. Tam ekran geçişinde kısa bir parlama devam ederse oyunda kenarlıksız pencere modunu deneyebilirsin.
 
+## Güncellemeler
+Ay simgesine sağ tıkla ve Güncellemeler menüsünü aç. Şimdi kontrol et seçeneği yeni kararlı sürümü bulur, onayından sonra indirir, kurar ve uygulamayı yeniden başlatır. Otomatik kontrol, açılıştan yaklaşık 12 saniye sonra ve ardından 12 saatte bir çalışır. Bu kontrolü kapatabilirsin. Otomatik kur ve yeniden başlat seçeneği ilk kurulumda kapalıdır. Açarsan yeni sürüm, otomatik kontrolde ayrıca sormadan kurulur.
+
+Uygulama yalnızca rehondy/parlak-i2 deposundaki güncel kararlı Windows paketini kabul eder. GitHub'ın yayımladığı SHA-256 özeti, dosyalar ve uygulama sürümü kontrol edilir. Bu kontrol Windows yayıncı imzası değildir. GitHub'a yapılan isteklerde IP adresi ve uygulama sürümü GitHub'a iletilir. Ekran tercihleri gönderilmez.
+
+ZIP'in tamamını yazma iznin olan ayrı bir klasöre çıkar. Uygulamayı yönetici olarak çalıştırman gerekmez. Güncelleme klasöründe önceki uygulama previous.exe adıyla saklanır. Yeni sürüm açılmazsa uygulamayı kapat, önceki dosyayı ana klasöre parlak i2.exe adıyla geri kopyala. Ayarların kullanıcı profilinde kalır.
+
+### Açılmıyorsa
+Windows 10 veya 11 x64 ve .NET Framework 4.8 gereklidir. Uygulama zaten açıksa ay simgesine bak. Bir güvenlik uyarısı görürsen korumayı kapatma. Hata metnini ve Windows sürümünü geliştiriciyle paylaş. Ticari olmayan kullanım lisansı LICENSE.md dosyasındadır.
+
 ## Veriler ve derleme
 
-Uygulama ağ bağlantısı kurmaz. Başlangıç ve masaüstü kısayolları yalnızca mevcut Windows kullanıcı hesabına eklenir. Gece ışığı tercihleri ve modlar **%LOCALAPPDATA%\ParlakI2** klasöründeki **ekranlar.json** ve **modlar.json** içinde saklanır. Modların önceki kaydı **modlar.json.bak** içinde tutulabilir. Paylaşırken yalnızca sürüm ZIP’ini gönder.
+Başlangıç ve masaüstü kısayolları yalnızca mevcut Windows kullanıcı hesabına eklenir. Gece ışığı tercihleri ve modlar **%LOCALAPPDATA%\ParlakI2** klasöründeki **ekranlar.json** ve **modlar.json** içinde saklanır. Modların önceki kaydı **modlar.json.bak** içinde tutulabilir. Paylaşırken yalnızca sürüm ZIP’ini gönder.
 
 Kaynak koddan derlemek için Windows PowerShell’de depo klasöründe aşağıdaki komutu çalıştır.
 
@@ -75,7 +85,6 @@ Kaynak koddan derlemek için Windows PowerShell’de depo klasöründe aşağıd
 ~~~
 
 Çıktı **dist\parlak i2.exe** dosyasıdır. Testler mod zamanlamasını, saat çakışmalarını, parlaklık ölçeğini, renk dönüşümünü, panelin açılışını, modların saklanmasını ve uygulanmasını denetler. Fiziksel parlaklık ayarlarını değiştirmez. Donanım doğrulaması için her monitörde birer kademe değişiklik yapıp diğer ekranın değerini ve monitör menüsünü kontrol et.
-
 
 ## Lisans
 
